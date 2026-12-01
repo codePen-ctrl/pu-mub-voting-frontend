@@ -1,35 +1,25 @@
+import { useNavigate } from "react-router-dom"
+import { Moon, Sun, Monitor, UserRound, ChevronRight, Vote } from "lucide-react"
 
-import { useNavigate } from "react-router-dom";
-import {
-  Moon,
-  Sun,
-  Monitor,
-  UserRound,
-  ChevronRight,
-  Vote,
-} from "lucide-react";
-
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/ui/dropdown-menu"
 
-import { useAuth } from "@/auth/AuthContext";
-import { useTheme } from "@/components/theme-provider";
+import { useAuth } from "@/auth/AuthContext"
+import { useTheme } from "@/components/theme-provider"
 
 interface UserHeaderProps {
-  onMenuClick: () => void;
+  onMenuClick: () => void
 }
 
-export default function UserHeader({
-  onMenuClick,
-}: UserHeaderProps) {
-  const { user } = useAuth();
-  const { theme, setTheme } = useTheme();
-  const navigate = useNavigate();
+export default function UserHeader({}: UserHeaderProps) {
+  const { user } = useAuth()
+  const { theme, setTheme } = useTheme()
+  const navigate = useNavigate()
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-background/95 px-3 backdrop-blur sm:px-6 lg:px-8">
@@ -38,8 +28,8 @@ export default function UserHeader({
         <Button
           type="button"
           size="icon"
-          className="size-9 shrink-0 md:hidden rounded-md"
-          onClick={()=>navigate("/student/dashboard")}
+          className="size-9 shrink-0 rounded-md md:hidden"
+          onClick={() => navigate("/student/dashboard")}
           aria-label="Open navigation menu"
         >
           <Vote className="size-5" />
@@ -83,9 +73,7 @@ export default function UserHeader({
               <Sun className="mr-2 size-4" />
               Light
               {theme === "light" && (
-                <span className="ml-auto text-xs text-primary">
-                  Active
-                </span>
+                <span className="ml-auto text-xs text-primary">Active</span>
               )}
             </DropdownMenuItem>
 
@@ -93,9 +81,7 @@ export default function UserHeader({
               <Moon className="mr-2 size-4" />
               Dark
               {theme === "dark" && (
-                <span className="ml-auto text-xs text-primary">
-                  Active
-                </span>
+                <span className="ml-auto text-xs text-primary">Active</span>
               )}
             </DropdownMenuItem>
 
@@ -103,9 +89,7 @@ export default function UserHeader({
               <Monitor className="mr-2 size-4" />
               System
               {theme === "system" && (
-                <span className="ml-auto text-xs text-primary">
-                  Active
-                </span>
+                <span className="ml-auto text-xs text-primary">Active</span>
               )}
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -137,5 +121,5 @@ export default function UserHeader({
         </Button>
       </div>
     </header>
-  );
+  )
 }

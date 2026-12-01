@@ -1,84 +1,81 @@
-import { useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useState, type FormEvent } from "react"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   Eye,
   EyeOff,
   LockKeyhole,
   ShieldCheck,
   Vote,
-} from "lucide-react";
+} from "lucide-react"
 
-import { ApiError } from "@/api/api-types";
-import { authApi } from "@/api/auth-api";
+import { ApiError } from "@/api/api-types"
+import { authApi } from "@/api/auth-api"
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 
 interface ResetPasswordLocationState {
-  email?: string;
-  code?: string;
+  email?: string
+  code?: string
 }
 
 export function ResetPasswordPage() {
-  const location = useLocation();
-  const navigate = useNavigate();
+  const location = useLocation()
+  const navigate = useNavigate()
 
-  const state = location.state as ResetPasswordLocationState | null;
-  const email = state?.email?.trim().toLowerCase() ?? "";
-  const code = state?.code ?? "";
+  const state = location.state as ResetPasswordLocationState | null
+  const email = state?.email?.trim().toLowerCase() ?? ""
+  const code = state?.code ?? ""
 
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [newPassword, setNewPassword] = useState("")
+  const [confirmPassword, setConfirmPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState("")
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setErrorMessage("");
+    event.preventDefault()
+    setErrorMessage("")
 
     if (!email || !code) {
       setErrorMessage(
-        "Your reset session is missing. Please request a new password reset code.",
-      );
-      return;
+        "Your reset session is missing. Please request a new password reset code."
+      )
+      return
     }
 
     if (newPassword.length < 8) {
-      setErrorMessage("Your new password must be at least 8 characters.");
-      return;
+      setErrorMessage("Your new password must be at least 8 characters.")
+      return
     }
 
     if (newPassword !== confirmPassword) {
-      setErrorMessage("Your passwords do not match.");
-      return;
+      setErrorMessage("Your passwords do not match.")
+      return
     }
 
-    setIsSubmitting(true);
+    setIsSubmitting(true)
 
     try {
       const response = await authApi.resetPassword({
         email,
         code,
         newPassword,
-      });
+      })
 
       if (!response.success) {
-        throw new Error(
-          response.message || "Unable to reset your password.",
-        );
+        throw new Error(response.message || "Unable to reset your password.")
       }
 
       navigate("/login", {
@@ -87,17 +84,17 @@ export function ResetPasswordPage() {
           message: "Password reset successfully. You can now sign in.",
           email,
         },
-      });
+      })
     } catch (error: unknown) {
       if (error instanceof ApiError) {
-        setErrorMessage(error.message);
+        setErrorMessage(error.message)
       } else if (error instanceof Error) {
-        setErrorMessage(error.message);
+        setErrorMessage(error.message)
       } else {
-        setErrorMessage("Something went wrong. Please try again.");
+        setErrorMessage("Something went wrong. Please try again.")
       }
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
   }
 
@@ -113,8 +110,8 @@ export function ResetPasswordPage() {
             <CardTitle>Reset session expired</CardTitle>
 
             <CardDescription>
-              Your email or verification code is missing. Start the
-              password reset process again.
+              Your email or verification code is missing. Start the password
+              reset process again.
             </CardDescription>
           </CardHeader>
 
@@ -128,7 +125,7 @@ export function ResetPasswordPage() {
           </CardContent>
         </Card>
       </main>
-    );
+    )
   }
 
   return (
@@ -144,7 +141,7 @@ export function ResetPasswordPage() {
             <Vote className="size-6" />
           </span>
 
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+          <p className="mb-2 text-[10px] font-semibold tracking-[0.2em] text-primary uppercase">
             CampusVote security
           </p>
 
@@ -195,10 +192,12 @@ export function ResetPasswordPage() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                     onClick={() => setShowPassword((current) => !current)}
                     disabled={isSubmitting}
-                    className="absolute right-1 top-1/2 size-8 -translate-y-1/2 text-muted-foreground"
+                    className="absolute top-1/2 right-1 size-8 -translate-y-1/2 text-muted-foreground"
                   >
                     {showPassword ? (
                       <EyeOff className="size-4" />
@@ -226,9 +225,7 @@ export function ResetPasswordPage() {
                     minLength={8}
                     required
                     value={confirmPassword}
-                    onChange={(event) =>
-                      setConfirmPassword(event.target.value)
-                    }
+                    onChange={(event) => setConfirmPassword(event.target.value)}
                     disabled={isSubmitting}
                     className="h-10 pr-10"
                   />
@@ -246,7 +243,7 @@ export function ResetPasswordPage() {
                       setShowConfirmPassword((current) => !current)
                     }
                     disabled={isSubmitting}
-                    className="absolute right-1 top-1/2 size-8 -translate-y-1/2 text-muted-foreground"
+                    className="absolute top-1/2 right-1 size-8 -translate-y-1/2 text-muted-foreground"
                   >
                     {showConfirmPassword ? (
                       <EyeOff className="size-4" />
@@ -289,11 +286,7 @@ export function ResetPasswordPage() {
 
         <div className="mt-5 text-center">
           <Button variant="ghost" size="sm">
-            <Link
-              to="/verify-reset-code"
-              state={{ email }}
-              className="flex"
-            >
+            <Link to="/verify-reset-code" state={{ email }} className="flex">
               <ArrowLeft className="mr-2 size-4" />
               Back to code verification
             </Link>
@@ -305,5 +298,5 @@ export function ResetPasswordPage() {
         </p>
       </div>
     </main>
-  );
+  )
 }

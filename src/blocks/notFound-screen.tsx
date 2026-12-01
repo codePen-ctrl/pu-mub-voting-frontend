@@ -1,22 +1,21 @@
-import { useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect } from "react"
+import { Link, useNavigate } from "react-router-dom"
 import {
   ArrowLeft,
   ArrowRight,
   Compass,
-  Crown,
   Home,
   Search,
   Sparkles,
   Vote,
-} from "lucide-react";
+} from "lucide-react"
 
 export default function NotFoundPage() {
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
   useEffect(() => {
-    document.title = "404 — Page Not Found | CampusVote";
-  }, []);
+    document.title = "404 — Page Not Found | CampusVote"
+  }, [])
 
   return (
     <main className="relative flex min-h-svh items-center justify-center overflow-hidden bg-background px-6 py-6 text-foreground">
@@ -52,19 +51,22 @@ export default function NotFoundPage() {
           <div className="absolute inset-0 scale-75 rounded-full bg-primary/10 blur-3xl" />
 
           <div className="relative flex items-center justify-center">
-            <span className="not-found-number text-[clamp(5rem,20vw,10rem)] font-black leading-none text-center tracking-[-0.09em] text-primary/15 dark:text-primary/40">
+            <span className="not-found-number text-center text-[clamp(5rem,20vw,10rem)] leading-none font-black tracking-[-0.09em] text-primary/15 dark:text-primary/40">
               404
             </span>
 
             <div className="absolute flex size-24 items-center justify-center rounded-[2rem] bg-transparent sm:size-28">
-              <Compass className="size-6 text-primary sm:size-10 sm:ml-3.5 ml-2" strokeWidth={1.3} />
-              <span className="absolute -right-1 -top-1 flex size-7 items-center justify-center rounded-full border border-border bg-background">
+              <Compass
+                className="ml-2 size-6 text-primary sm:ml-3.5 sm:size-10"
+                strokeWidth={1.3}
+              />
+              <span className="absolute -top-1 -right-1 flex size-7 items-center justify-center rounded-full border border-border bg-background">
                 <Search className="size-3.5 text-muted-foreground" />
               </span>
             </div>
 
-            <Sparkles className="absolute -right-4 top-5 size-6 animate-pulse text-primary" />
-            <Sparkles className="absolute -left-5 bottom-5 size-4 animate-pulse text-muted-foreground [animation-delay:500ms]" />
+            <Sparkles className="absolute top-5 -right-4 size-6 animate-pulse text-primary" />
+            <Sparkles className="absolute bottom-5 -left-5 size-4 animate-pulse text-muted-foreground [animation-delay:500ms]" />
           </div>
         </div>
 
@@ -117,5 +119,5 @@ export default function NotFoundPage() {
         </div>
       </div>
     </main>
-  );
+  )
 }
