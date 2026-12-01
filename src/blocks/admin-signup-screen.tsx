@@ -110,7 +110,7 @@ export function AdminSignupScreen() {
 
       <div className="relative w-full max-w-4xl">
         {/* Main signup panel */}
-        <div className="cv-login-panel grid overflow-hidden rounded-2xl border border-border/70 bg-card shadow-lg shadow-black/[0.03] md:grid-cols-[0.9fr_1.1fr]">
+        <div className="cv-login-panel grid overflow-hidden rounded-2xl border border-border/70 bg-card shadow-lg shadow-black/3 md:grid-cols-[0.9fr_1.1fr]">
           {/* Information panel */}
           <section className="cv-login-info relative hidden flex-col justify-between overflow-hidden bg-primary p-5 text-primary-foreground md:flex lg:p-7">
             <div

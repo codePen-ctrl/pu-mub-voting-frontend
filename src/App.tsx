@@ -7,12 +7,12 @@ import NotFoundPage from "./blocks/notFound-screen"
 import { LoginPage } from "./blocks/admin-login-screen"
 import { AdminSignupScreen } from "./blocks/admin-signup-screen"
 import { StartupScreen } from "./blocks/startup-screen"
-import { VerifyEmailScreen } from "./blocks/verify-email-screen"
-import { useCallback } from "react"
-import { authApi } from "./api/auth-api"
-import { ForgotPasswordPage } from "./blocks/forgot-password"
-import { VerifyResetCodePage } from "./blocks/verify-reset-code"
-import { ResetPasswordPage } from "./blocks/reset-password"
+// import { VerifyEmailScreen } from "./blocks/verify-email-screen"
+// import { useCallback } from "react"
+// import { authApi } from "./api/auth-api"
+// import { ForgotPasswordPage } from "./blocks/forgot-password"
+// import { VerifyResetCodePage } from "./blocks/verify-reset-code"
+// import { ResetPasswordPage } from "./blocks/reset-password"
 import AdminLayout from "./blocks/admin/AdminLayout"
 import DepartmentsPage from "./blocks/admin/DepartmentsPage"
 import AcademicYearsPage from "@/blocks/admin/AcademicYearsPage"
@@ -32,18 +32,18 @@ import StudentProfileSettingsPage from "./blocks/user/StudentProfileSettingsPage
 import AdminProfileSettingsPage from "./blocks/admin/AdminProfileSettingsPage"
 
 export default function App() {
-  const handleResend = useCallback(async (email: string) => {
-    await authApi.resendVerificationCode({
-      email,
-    })
-  }, [])
+  // const handleResend = useCallback(async (email: string) => {
+  //   await authApi.resendVerificationCode({
+  //     email,
+  //   })
+  // }, [])
 
-  const handleVerify = useCallback(async (email: string, code: string) => {
-    await authApi.verifyEmail({
-      email,
-      code,
-    })
-  }, [])
+  // const handleVerify = useCallback(async (email: string, code: string) => {
+  //   await authApi.verifyEmail({
+  //     email,
+  //     code,
+  //   })
+  // }, [])
 
   return (
     <AuthProvider>
