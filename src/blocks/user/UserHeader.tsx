@@ -12,11 +12,7 @@ import {
 import { useAuth } from "@/auth/AuthContext"
 import { useTheme } from "@/components/theme-provider"
 
-interface UserHeaderProps {
-  onMenuClick: () => void
-}
-
-export default function UserHeader({}: UserHeaderProps) {
+export default function UserHeader() {
   const { user } = useAuth()
   const { theme, setTheme } = useTheme()
   const navigate = useNavigate()

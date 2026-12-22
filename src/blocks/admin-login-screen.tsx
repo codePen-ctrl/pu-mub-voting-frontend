@@ -37,6 +37,7 @@ interface ProfilePayload {
     id?: string | number
     email?: string
     roles?: string[]
+    must_change_password?: boolean | number
   }
 }
 
@@ -116,9 +117,10 @@ export function LoginPage() {
         id: String(profile.id ?? loginData.userId ?? ""),
         email: profile.email ?? loginData.email ?? normalizedEmail,
         role,
+        mustChangePassword: profile.must_change_password === true || profile.must_change_password === 1,
       })
 
-      navigate(role === "ADMIN" ? "/admin" : "/student/dashboard", {
+      navigate(profile.must_change_password ? "/change-password" : role === "ADMIN" ? "/admin" : "/student/dashboard", {
         replace: true,
       })
     } catch (error) {
@@ -255,13 +257,7 @@ export function LoginPage() {
                           Password
                         </Label>
 
-                        <Link
-                          to="/forgot-password"
-                          state={{ email: email.trim().toLowerCase() }}
-                          className="text-xs font-medium text-primary hover:underline"
-                        >
-                          Forgot password?
-                        </Link>
+                        <span className="text-xs text-muted-foreground">Forgot password? Contact your administrator.</span>
                       </div>
 
                       <div className="relative">

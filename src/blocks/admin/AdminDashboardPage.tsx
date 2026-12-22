@@ -163,7 +163,7 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   const [showCode, setShowCode] = useState(false);
 
   const hideCodeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -254,13 +254,13 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    void loadDashboard();
+    const initialLoad = setTimeout(() => void loadDashboard(), 0);
 
     const timer = window.setInterval(() => {
       setNow(Date.now());
     }, 1000);
 
-    return () => window.clearInterval(timer);
+    return () => { clearTimeout(initialLoad); window.clearInterval(timer); };
   }, [loadDashboard]);
 
   const remainingSeconds = creationCode

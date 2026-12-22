@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { Check, ChevronsUpDown, LoaderCircle, Search } from "lucide-react";
 
 import { departmentsApi, type Department } from "@/api/departments-api";
@@ -242,6 +242,47 @@ export default function StudentScopeSelector({
     const [loadingSections, setLoadingSections] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    // Reconcile the latest selection after the network lookup without
+    // refetching the same options every time a selection changes.
+    const pruneYears = useEffectEvent((nextYears: AcademicYear[]) => {
+        const validYearIds = new Set(
+                    nextYears.map((year) => year.id),
+                );
+
+                const nextYearIds = academicYearIds.filter((id) =>
+                    validYearIds.has(id),
+                );
+
+                if (nextYearIds.length !== academicYearIds.length) {
+                    onAcademicYearChange(nextYearIds);
+
+                    const validSectionIds = new Set(
+                        sections
+                            .filter((section) =>
+                                nextYearIds.includes(section.academic_year_id),
+                            )
+                            .map((section) => section.id),
+                    );
+
+                    onSectionChange(
+                        sectionIds.filter((id) => validSectionIds.has(id)),
+                    );
+                }
+    });
+    const pruneSections = useEffectEvent((nextSections: Section[]) => {
+                const validSectionIds = new Set(
+                    nextSections.map((section) => section.id),
+                );
+
+                const nextSectionIds = sectionIds.filter((id) =>
+                    validSectionIds.has(id),
+                );
+
+                if (nextSectionIds.length !== sectionIds.length) {
+                    onSectionChange(nextSectionIds);
+                }
+    });
+
     // Load departments once.
     useEffect(() => {
         let active = true;
@@ -308,29 +349,7 @@ export default function StudentScopeSelector({
 
                 setAcademicYears(nextYears);
 
-                const validYearIds = new Set(
-                    nextYears.map((year) => year.id),
-                );
-
-                const nextYearIds = academicYearIds.filter((id) =>
-                    validYearIds.has(id),
-                );
-
-                if (nextYearIds.length !== academicYearIds.length) {
-                    onAcademicYearChange(nextYearIds);
-
-                    const validSectionIds = new Set(
-                        sections
-                            .filter((section) =>
-                                nextYearIds.includes(section.academic_year_id),
-                            )
-                            .map((section) => section.id),
-                    );
-
-                    onSectionChange(
-                        sectionIds.filter((id) => validSectionIds.has(id)),
-                    );
-                }
+                pruneYears(nextYears);
             } catch (err) {
                 if (active) {
                     setAcademicYears([]);
@@ -385,17 +404,7 @@ export default function StudentScopeSelector({
 
                 setSections(nextSections);
 
-                const validSectionIds = new Set(
-                    nextSections.map((section) => section.id),
-                );
-
-                const nextSectionIds = sectionIds.filter((id) =>
-                    validSectionIds.has(id),
-                );
-
-                if (nextSectionIds.length !== sectionIds.length) {
-                    onSectionChange(nextSectionIds);
-                }
+                pruneSections(nextSections);
             } catch (err) {
                 if (active) {
                     setSections([]);

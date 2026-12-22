@@ -1,3 +1,4 @@
+import { useElectionBoundary } from "@/lib/use-election-boundary"
 import { useCallback, useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import {
@@ -161,10 +162,15 @@ export default function StudentDashboardPage() {
   }, [])
 
   useEffect(() => {
-    void loadRooms()
+    const timer = setTimeout(() => void loadRooms(), 0)
+    return () => clearTimeout(timer)
   }, [loadRooms])
 
-  const now = Date.now()
+  const [now, setNow] = useState(() => Date.now())
+  useElectionBoundary(rooms, async () => {
+    setNow(Date.now())
+    await loadRooms(true)
+  })
 
   const categorizedRooms: CategorizedRoom[] = rooms.map((room) => ({
     room,

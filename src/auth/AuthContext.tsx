@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { ApiError } from "@/api/api-types";
 import { authApi } from "@/api/auth-api";
 
 export type UserRole = "STUDENT" | "ADMIN";
@@ -16,12 +17,14 @@ export interface AuthUser {
   id: string;
   email: string;
   role: UserRole;
+  mustChangePassword: boolean;
 }
 
 interface AuthContextValue {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  restoreError: string | null;
   signIn: (user: AuthUser) => void;
   signOut: () => void;
   finishLoading: () => void;
@@ -38,14 +41,17 @@ export function AuthProvider({
 }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
 
   const signIn = useCallback((nextUser: AuthUser) => {
     setUser(nextUser);
+    setRestoreError(null);
     setIsLoading(false);
   }, []);
 
   const signOut = useCallback(() => {
     setUser(null);
+    setRestoreError(null);
     setIsLoading(false);
   }, []);
 
@@ -72,6 +78,7 @@ export function AuthProvider({
             id: number | string;
             email: string;
             roles: string[];
+            must_change_password?: boolean | number;
           };
         };
 
@@ -105,10 +112,16 @@ export function AuthProvider({
             id: String(profile.id),
             email: profile.email,
             role,
+            mustChangePassword: profile.must_change_password === true || profile.must_change_password === 1,
           });
         }
-      } catch {
-        if (!cancelled) setUser(null);
+      } catch (error) {
+        if (!cancelled) {
+          setUser(null);
+          if (!(error instanceof ApiError && (error.statusCode === 401 || error.statusCode === 403))) {
+            setRestoreError(error instanceof Error ? error.message : "Unable to check your session.");
+          }
+        }
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -148,6 +161,7 @@ export function AuthProvider({
         user,
         isAuthenticated: user !== null,
         isLoading,
+        restoreError,
         signIn,
         signOut,
         finishLoading,

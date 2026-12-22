@@ -16,9 +16,7 @@ export default function StudentLayout() {
       />
 
       <main className="min-h-svh md:pl-64">
-        <UserHeader
-          onMenuClick={() => setMobileOpen((open) => !open)}
-        />
+        <UserHeader />
 
         <div className="p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 lg:p-8">
           <Outlet />

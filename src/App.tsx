@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react"
 import { AuthProvider } from "./auth/AuthContext"
 import { BrowserRouter, Route, Routes } from "react-router-dom"
 import { UnauthorizedPage } from "./blocks/unauthorized-screen"
@@ -13,23 +14,24 @@ import { StartupScreen } from "./blocks/startup-screen"
 // import { ForgotPasswordPage } from "./blocks/forgot-password"
 // import { VerifyResetCodePage } from "./blocks/verify-reset-code"
 // import { ResetPasswordPage } from "./blocks/reset-password"
-import AdminLayout from "./blocks/admin/AdminLayout"
-import DepartmentsPage from "./blocks/admin/DepartmentsPage"
-import AcademicYearsPage from "@/blocks/admin/AcademicYearsPage"
-import SectionsPage from "@/blocks/admin/SectionsPage"
-import StudentsPage from "./blocks/admin/StudentsPage"
-import StudentImportPage from "./blocks/admin/StudentImportPage"
-import StudentManualImportPage from "./blocks/admin/StudentManualImportPage"
-import VotingRoomsPage from "./blocks/admin/VotingRoomsPage"
-import CandidatesPage from "./blocks/admin/CandidatesPage"
-import AdminDashboardPage from "./blocks/admin/AdminDashboardPage"
-import StudentLayout from "./blocks/user/StudentLayout"
-import StudentVotingPage from "./blocks/user/StudentVotingPage"
-import StudentResultsPage from "@/blocks/user/StudentResultsPage"
-import AdminResultsPage from "@/blocks/admin/AdminResultsPage"
-import StudentDashboardPage from "./blocks/user/StudentDashboardPage"
-import StudentProfileSettingsPage from "./blocks/user/StudentProfileSettingsPage"
-import AdminProfileSettingsPage from "./blocks/admin/AdminProfileSettingsPage"
+const FirstLoginPasswordPage = lazy(() => import("./blocks/first-login-password"))
+const AdminLayout = lazy(() => import("./blocks/admin/AdminLayout"))
+const DepartmentsPage = lazy(() => import("./blocks/admin/DepartmentsPage"))
+const AcademicYearsPage = lazy(() => import("@/blocks/admin/AcademicYearsPage"))
+const SectionsPage = lazy(() => import("@/blocks/admin/SectionsPage"))
+const StudentsPage = lazy(() => import("./blocks/admin/StudentsPage"))
+const StudentImportPage = lazy(() => import("./blocks/admin/StudentImportPage"))
+const StudentManualImportPage = lazy(() => import("./blocks/admin/StudentManualImportPage"))
+const VotingRoomsPage = lazy(() => import("./blocks/admin/VotingRoomsPage"))
+const CandidatesPage = lazy(() => import("./blocks/admin/CandidatesPage"))
+const AdminDashboardPage = lazy(() => import("./blocks/admin/AdminDashboardPage"))
+const StudentLayout = lazy(() => import("./blocks/user/StudentLayout"))
+const StudentVotingPage = lazy(() => import("./blocks/user/StudentVotingPage"))
+const StudentResultsPage = lazy(() => import("@/blocks/user/StudentResultsPage"))
+const AdminResultsPage = lazy(() => import("@/blocks/admin/AdminResultsPage"))
+const StudentDashboardPage = lazy(() => import("./blocks/user/StudentDashboardPage"))
+const StudentProfileSettingsPage = lazy(() => import("./blocks/user/StudentProfileSettingsPage"))
+const AdminProfileSettingsPage = lazy(() => import("./blocks/admin/AdminProfileSettingsPage"))
 
 export default function App() {
   // const handleResend = useCallback(async (email: string) => {
@@ -48,6 +50,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <Suspense fallback={<div aria-live="polite" className="flex min-h-svh items-center justify-center text-muted-foreground">Loading...</div>}>
         <Routes>
           {/* Public routes */}
           <Route path="/" element={<StartupScreen />} />
@@ -61,6 +64,10 @@ export default function App() {
             {/* <Route path="/forgot-password" element={<ForgotPasswordPage />}/> */}
             {/* <Route path="/verify-reset-code" element={<VerifyResetCodePage />}/> */}
             {/* <Route path="/reset-password" element={<ResetPasswordPage />}/> */}
+          </Route>
+
+          <Route element={<ProtectedRoute allowPasswordChange />}>
+            <Route path="/change-password" element={<FirstLoginPasswordPage />} />
           </Route>
 
           {/* Student-only routes */}
@@ -98,6 +105,7 @@ export default function App() {
           {/* Fallback */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
       </BrowserRouter>
     </AuthProvider>
   )

@@ -102,6 +102,30 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
+  function StatusBadge({ student }: { student: Student }) {
+    const status = getAccountStatus(student);
+    const active = status === "ACTIVE";
+
+    return (
+      <Badge
+        variant="outline"
+        className={
+          active
+            ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+            : "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+        }
+      >
+        <span
+          className={`mr-1.5 size-1.5 rounded-full ${
+            active ? "bg-emerald-500" : "bg-amber-500"
+          }`}
+        />
+        {active ? "Active" : "Suspended"}
+      </Badge>
+    );
+  }
+
+
 export default function StudentsPage() {
   const navigate = useNavigate();
 
@@ -174,7 +198,8 @@ export default function StudentsPage() {
   }, [page, search]);
 
   useEffect(() => {
-    void loadStudents();
+    const timer = setTimeout(() => void loadStudents(), 0);
+    return () => clearTimeout(timer);
   }, [loadStudents]);
 
   useEffect(() => {
@@ -193,9 +218,10 @@ export default function StudentsPage() {
     const studentId = editingStudent?.id;
 
     if (typeof studentId !== "number") {
-      setLoadingScope(false);
+      const timer = setTimeout(() => setLoadingScope(false), 0);
 
       return () => {
+        clearTimeout(timer);
         active = false;
       };
     }
@@ -239,9 +265,10 @@ export default function StudentsPage() {
       }
     }
 
-    void loadStudentScope();
+    const timer = setTimeout(() => void loadStudentScope(), 0);
 
     return () => {
+      clearTimeout(timer);
       active = false;
     };
   }, [editingStudent?.id]);
@@ -253,13 +280,16 @@ export default function StudentsPage() {
     const studentId = viewingStudent?.id;
 
     if (typeof studentId !== "number") {
-      setLoadingStudentDetails(false);
-      setViewingDepartments([]);
-      setViewingAcademicYears([]);
-      setViewingSections([]);
-      setStudentDetailsError("");
+      const timer = setTimeout(() => {
+        setLoadingStudentDetails(false);
+        setViewingDepartments([]);
+        setViewingAcademicYears([]);
+        setViewingSections([]);
+        setStudentDetailsError("");
+      }, 0);
 
       return () => {
+        clearTimeout(timer);
         active = false;
       };
     }
@@ -315,9 +345,10 @@ export default function StudentsPage() {
       }
     }
 
-    void loadViewingStudentDetails();
+    const timer = setTimeout(() => void loadViewingStudentDetails(), 0);
 
     return () => {
+      clearTimeout(timer);
       active = false;
     };
   }, [viewingStudent?.id]);
@@ -488,28 +519,6 @@ export default function StudentsPage() {
     );
   }
 
-  function StatusBadge({ student }: { student: Student }) {
-    const status = getAccountStatus(student);
-    const active = status === "ACTIVE";
-
-    return (
-      <Badge
-        variant="outline"
-        className={
-          active
-            ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-            : "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400"
-        }
-      >
-        <span
-          className={`mr-1.5 size-1.5 rounded-full ${
-            active ? "bg-emerald-500" : "bg-amber-500"
-          }`}
-        />
-        {active ? "Active" : "Suspended"}
-      </Badge>
-    );
-  }
 
   function StudentIdentity({ student }: { student: Student }) {
     return (

@@ -163,7 +163,8 @@ export default function StudentResultsPage() {
   }, []);
 
   useEffect(() => {
-    void loadRooms();
+    const timer = setTimeout(() => void loadRooms(), 0);
+    return () => clearTimeout(timer);
   }, [loadRooms]);
 
   async function openResults(roomId: number) {

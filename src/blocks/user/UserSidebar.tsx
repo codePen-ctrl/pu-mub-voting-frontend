@@ -73,7 +73,6 @@ interface UserSidebarProps {
 }
 
 export default function UserSidebar({
-  mobileOpen: _mobileOpen,
   onMobileOpenChange,
 }: UserSidebarProps) {
   const [isLoggingOut, setIsLoggingOut] = useState(false);

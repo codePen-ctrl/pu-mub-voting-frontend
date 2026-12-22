@@ -1,3 +1,6 @@
+import { toast } from "sonner";
+import { useAuth } from "@/auth/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -170,6 +173,9 @@ export default function AdminProfileSettingsPage() {
     };
   }, []);
 
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+
   async function handleChangePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -231,9 +237,9 @@ export default function AdminProfileSettingsPage() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      setPasswordSuccess(
-        body.message || "Your password has been changed successfully.",
-      );
+      signOut();
+      toast.success("Password changed. Please sign in again.");
+      navigate("/login", { replace: true });
     } catch (err) {
       setPasswordError(
         getErrorMessage(err, "Unable to change your password."),

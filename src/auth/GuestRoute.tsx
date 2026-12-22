@@ -15,7 +15,7 @@ export default function GuestRoute() {
   if (isAuthenticated) {
     return (
       <Navigate
-        to={user?.role === "ADMIN" ? "/admin" : "/student/dashboard"}
+        to={user?.mustChangePassword ? "/change-password" : user?.role === "ADMIN" ? "/admin" : "/student/dashboard"}
         replace
       />
     )

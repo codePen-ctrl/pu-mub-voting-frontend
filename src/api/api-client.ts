@@ -4,30 +4,78 @@ import {
   type ApiRequestOptions,
 } from "./api-types";
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3000"
-).replace(/\/+$/, "");
+// Relative production requests go through Vercel's same-origin API rewrite.
+const API_BASE_URL = import.meta.env.PROD
+  ? ""
+  : (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 
 const REFRESH_PATH = "/api/auth/refresh";
-
 let refreshPromise: Promise<boolean> | null = null;
+let refreshGeneration = 0;
+
+function requestTimeout(path: string): number {
+  if (path === "/api/auth/login" || path === "/api/auth/change-password") return 90000;
+  if (path === "/api/students/import") return 120000;
+  if (path === REFRESH_PATH || path === "/api/auth/me") return 15000;
+  return 30000;
+}
+
+async function fetchWithTimeout(path: string, options: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const signal = options.signal;
+  const abort = () => controller.abort();
+  if (signal?.aborted) abort();
+  else signal?.addEventListener("abort", abort, { once: true });
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, requestTimeout(path));
+  try {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    // Read the complete response under the same deadline. Rebuild only the
+    // JSON/text body needed by the API client, preserving status and headers.
+    const responseBody = await response.arrayBuffer();
+    return new Response(
+      response.status === 204 || response.status === 205 || response.status === 304 ? null : responseBody,
+      { status: response.status, statusText: response.statusText, headers: response.headers },
+    );
+  } catch (error) {
+    if (timedOut) {
+      const isMutation = options.method && options.method !== "GET" && options.method !== "HEAD";
+      throw new ApiError(
+        isMutation
+          ? "The request timed out. Its result may be uncertain; check the status before retrying."
+          : "The server is taking too long to respond. Please try again.",
+        0,
+        "REQUEST_TIMEOUT",
+      );
+    }
+    if (signal?.aborted) throw error;
+    throw new ApiError("Unable to connect to the server. Please check your connection.", 0, "NETWORK_ERROR");
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
+  }
+}
 
 function refreshSession(): Promise<boolean> {
   if (!refreshPromise) {
     refreshPromise = (async () => {
-      try {
-        const response = await fetch(
-          `${API_BASE_URL}${REFRESH_PATH}`,
-          {
-            method: "POST",
-            credentials: "include",
-          },
-        );
-
-        return response.ok;
-      } catch {
-        return false;
+      const response = await fetchWithTimeout(REFRESH_PATH, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (response.status === 401 || response.status === 403) return false;
+      if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) {
+        throw new ApiError("Unable to refresh your session. Please try again.", response.status, "REFRESH_UNAVAILABLE");
       }
+      refreshGeneration += 1;
+      return true;
     })().finally(() => {
       refreshPromise = null;
     });
@@ -63,27 +111,18 @@ async function request<T>(
   // Authentication is handled by HttpOnly cookies.
   // Do not attach an access token through Authorization.
 
-  let response: Response;
-
-  try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      ...fetchOptions,
-      headers,
-      credentials: "include",
-      body:
-        body === undefined
-          ? undefined
-          : body instanceof FormData
-            ? body
-            : JSON.stringify(body),
-    });
-  } catch {
-    throw new ApiError(
-      "Unable to connect to the server. Please check your connection.",
-      0,
-      "NETWORK_ERROR",
-    );
-  }
+  const generation = refreshGeneration;
+  const response = await fetchWithTimeout(path, {
+    ...fetchOptions,
+    headers,
+    credentials: "include",
+    body:
+      body === undefined
+        ? undefined
+        : body instanceof FormData
+          ? body
+          : JSON.stringify(body),
+  });
 
   const isRefreshRequest = path === REFRESH_PATH;
 
@@ -93,7 +132,7 @@ async function request<T>(
     !isRefreshRequest
   ) {
     if (canRetry) {
-      const refreshed = await refreshSession();
+      const refreshed = generation !== refreshGeneration || await refreshSession();
 
       if (refreshed) {
         // Retry the original request only once.
@@ -144,6 +183,9 @@ async function request<T>(
     );
   }
 
+  if (response.status !== 204 && !isJson) {
+    throw new ApiError("The API returned an unexpected response. Please try again.", response.status, "INVALID_API_RESPONSE");
+  }
   return result as T;
 }
 

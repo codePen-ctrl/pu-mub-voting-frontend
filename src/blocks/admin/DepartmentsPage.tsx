@@ -599,7 +599,7 @@ export default function DepartmentsPage() {
             {/* Create / edit dialog */}
             <Dialog
                 open={dialogMode !== null}
-                onOpenChange={(open: any) => {
+                onOpenChange={(open) => {
                     if (!open && !saving) {
                         setDialogMode(null);
                         setSelectedDepartment(null);
@@ -700,7 +700,7 @@ export default function DepartmentsPage() {
             {/* Delete confirmation */}
             <AlertDialog
                 open={departmentToDelete !== null}
-                onOpenChange={(open: any) => {
+                onOpenChange={(open) => {
                     if (!open && !deleting) {
                         setDepartmentToDelete(null);
                     }
@@ -730,7 +730,7 @@ export default function DepartmentsPage() {
                             Cancel
                         </AlertDialogCancel>
                         <AlertDialogAction
-                            onClick={(event: any) => {
+                            onClick={(event) => {
                                 event.preventDefault();
                                 void handleDelete();
                             }}

@@ -1,3 +1,4 @@
+import { useElectionBoundary } from "@/lib/use-election-boundary"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   AlertCircle,
@@ -171,11 +172,6 @@ function CandidateCard({
   const [activePhoto, setActivePhoto] = useState(0)
   const [photoViewerOpen, setPhotoViewerOpen] = useState(false)
 
-  useEffect(() => {
-    setActivePhoto(0)
-    setPhotoViewerOpen(false)
-  }, [candidate.id])
-
   const photo = photos[activePhoto] ?? photos[0]
 
   return (
@@ -320,8 +316,29 @@ export default function StudentVotingPage() {
   }, [])
 
   useEffect(() => {
-    void loadRooms()
+    const timer = setTimeout(() => void loadRooms(), 0)
+    return () => clearTimeout(timer)
   }, [loadRooms])
+
+  useElectionBoundary(rooms, async () => {
+    await loadRooms()
+    if (selectedRoomId === null || voting || detailLoading || !details) return
+    const roomId = selectedRoomId
+    try {
+      const status = await studentVotingApi.getStatus(roomId)
+      setDetails(current => current?.id === roomId ? {
+        ...current,
+        status: status.status,
+        can_vote: status.can_vote,
+        positions: current.positions.map(position => ({
+          ...position,
+          has_voted: position.has_voted || Boolean(status.positions.find(item => item.id === position.id)?.has_voted),
+        })),
+      } : current)
+    } catch (err) {
+      setError(getErrorMessage(err))
+    }
+  })
 
   const openRoom = async (room: StudentVotingRoom) => {
     setSelectedRoomId(room.id)

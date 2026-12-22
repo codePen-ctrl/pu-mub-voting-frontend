@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Mail, ShieldCheck, Vote } from "lucide-react";
 
@@ -24,17 +24,9 @@ export function ForgotPasswordPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => (location.state as ForgotEmailLocationState | null)?.email || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const state = location.state as ForgotEmailLocationState | null;
-  const forgotEmail = state?.email || "";
-
-  useEffect(()=>{
-    if(!forgotEmail.trim()) return;
-    setEmail(forgotEmail)
-  }, [forgotEmail]);
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage("");

@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 
 import { useEffect, useState, type ElementType, type FormEvent } from "react";
 import {
@@ -308,9 +309,9 @@ export default function StudentProfileSettingsPage() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      setPasswordSuccess(
-        body.message || "Your password has been changed successfully.",
-      );
+      signOut();
+      toast.success("Password changed. Please sign in again.");
+      navigate("/login", { replace: true });
     } catch (err) {
       setPasswordError(
         getErrorMessage(err, "Unable to change your password."),

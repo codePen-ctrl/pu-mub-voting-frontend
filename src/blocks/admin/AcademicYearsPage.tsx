@@ -151,7 +151,8 @@ export default function AcademicYearsPage() {
     }, []);
 
     useEffect(() => {
-        void loadDepartments();
+        const timer = setTimeout(() => void loadDepartments(), 0);
+        return () => clearTimeout(timer);
     }, [loadDepartments]);
 
     useEffect(() => {

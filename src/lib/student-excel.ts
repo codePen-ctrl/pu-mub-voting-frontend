@@ -68,6 +68,9 @@ export async function parseStudentExcel(
     workbook = XLSX.read(buffer, {
       type: "array",
       cellDates: false,
+      cellFormula: false,
+      cellHTML: false,
+      sheetRows: 502,
     });
   } catch {
     return {
@@ -100,6 +103,10 @@ export async function parseStudentExcel(
     raw: false,
     blankrows: false,
   });
+
+  if (sheet["!fullref"] && sheet["!fullref"] !== sheet["!ref"]) {
+    return { students: [], errors: ["A single import can contain at most 500 spreadsheet rows. Split the file and try again."] };
+  }
 
   if (rows.length < 2) {
     return {

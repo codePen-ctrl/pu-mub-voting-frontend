@@ -101,7 +101,7 @@ function formatYear(year: AcademicYear, departments: Department[]): string {
  * UPCOMING rooms are editable only before their start time.
  * PUBLISHED and CLOSED rooms are not editable.
  */
-function canEditRoom(room: VotingRoom): boolean {
+function canEditRoom(room: VotingRoom, now: number): boolean {
     if (room.status === "DRAFT") {
         return true;
     }
@@ -109,7 +109,7 @@ function canEditRoom(room: VotingRoom): boolean {
     return (
         room.status === "UPCOMING" &&
         !!room.starts_at &&
-        new Date(room.starts_at).getTime() > Date.now()
+        new Date(room.starts_at).getTime() > now
     );
 }
 
@@ -148,6 +148,11 @@ interface RoomFormInput {
 }
 
 export default function VotingRoomsPage() {
+    const [now, setNow] = useState(() => Date.now());
+    useEffect(() => {
+        const timer = setInterval(() => setNow(Date.now()), 1000);
+        return () => clearInterval(timer);
+    }, []);
     const [rooms, setRooms] = useState<VotingRoom[]>([]);
     const [departments, setDepartments] = useState<Department[]>([]);
     const [academicYears, setAcademicYears] = useState<AcademicYear[]>([]);
@@ -213,7 +218,8 @@ export default function VotingRoomsPage() {
     }, []);
 
     useEffect(() => {
-        void loadData();
+        const timer = setTimeout(() => void loadData(), 0);
+        return () => clearTimeout(timer);
     }, [loadData]);
 
     useEffect(() => {
@@ -260,7 +266,7 @@ export default function VotingRoomsPage() {
 
     async function openEditDialog(room: VotingRoom) {
         // Check again when the administrator clicks Update.
-        if (!canEditRoom(room)) {
+        if (!canEditRoom(room, now)) {
             setError(
                 room.status === "CLOSED"
                     ? "Closed voting rooms cannot be updated."
@@ -284,7 +290,7 @@ export default function VotingRoomsPage() {
                 details.status === "PUBLISHED" ||
                 (details.status === "UPCOMING" &&
                     (!details.starts_at ||
-                        new Date(details.starts_at).getTime() <= Date.now()))
+                        new Date(details.starts_at).getTime() <= now))
             ) {
                 setError(
                     "This voting room can no longer be updated. Refresh the room list.",
@@ -442,7 +448,7 @@ export default function VotingRoomsPage() {
         }
 
         // Prevent saving an edit after the scheduled start time.
-        if (editingRoom && !canEditRoom(editingRoom)) {
+        if (editingRoom && !canEditRoom(editingRoom, now)) {
             setError(
                 "This voting room can no longer be updated. Refresh the room list.",
             );
@@ -780,7 +786,7 @@ export default function VotingRoomsPage() {
                                     </div>
 
                                     <div className="flex flex-wrap justify-end gap-2 border-t border-border/60 pt-3">
-                                        {canEditRoom(room) && (
+                                        {canEditRoom(room, now) && (
                                             <Button
                                                 type="button"
                                                 variant="outline"

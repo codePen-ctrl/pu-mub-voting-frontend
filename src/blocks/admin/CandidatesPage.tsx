@@ -113,9 +113,10 @@ export default function CandidatesPage() {
             URL.createObjectURL(file),
         );
 
-        setPhotoPreviews(urls);
+        const timer = setTimeout(() => setPhotoPreviews(urls), 0);
 
         return () => {
+            clearTimeout(timer);
             urls.forEach((url) => URL.revokeObjectURL(url));
         };
     }, [photoFiles]);
@@ -158,7 +159,8 @@ export default function CandidatesPage() {
     }, []);
 
     useEffect(() => {
-        void loadInitialData();
+        const timer = setTimeout(() => void loadInitialData(), 0);
+        return () => clearTimeout(timer);
     }, [loadInitialData]);
 
     const loadRoomCandidates = useCallback(async (id: number) => {
@@ -184,10 +186,12 @@ export default function CandidatesPage() {
 
     useEffect(() => {
         if (!roomId) {
-            setRoomDetails(null);
-            setCandidates([]);
-            setLoadingCandidates(false);
-            return;
+            const timer = setTimeout(() => {
+                setRoomDetails(null);
+                setCandidates([]);
+                setLoadingCandidates(false);
+            }, 0);
+            return () => clearTimeout(timer);
         }
 
         let active = true;
@@ -219,9 +223,10 @@ export default function CandidatesPage() {
             }
         }
 
-        void load();
+        const timer = setTimeout(() => void load(), 0);
 
         return () => {
+            clearTimeout(timer);
             active = false;
         };
     }, [roomId]);
