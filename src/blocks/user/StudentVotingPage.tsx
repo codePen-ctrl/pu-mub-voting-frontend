@@ -59,11 +59,11 @@ function getErrorMessage(error: unknown): string {
 }
 
 function getRoomStatusLabel(room: StudentVotingRoom): string {
+  if (room.status === "DRAFT") return "Unpublished"
+
   if (room.can_vote) return "Voting open"
 
   switch (room.status) {
-    case "DRAFT":
-      return "Draft"
     case "UPCOMING":
       return "Upcoming"
     case "PUBLISHED":
@@ -95,11 +95,14 @@ function RoomCard({
   room: StudentVotingRoom
   onOpen: (room: StudentVotingRoom) => void
 }) {
-  const canVote = room.can_vote
+  const isDraft = room.status === "DRAFT"
+  const canVote = room.can_vote && !isDraft
 
   return (
     <Card className="group overflow-hidden rounded-2xl border-border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg">
-      <div className="h-1 bg-primary" />
+      <div
+        className={`h-1 ${isDraft ? "bg-muted-foreground/40" : "bg-primary"}`}
+      />
 
       <CardContent className="p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
@@ -110,9 +113,11 @@ function RoomCard({
           <Badge
             variant="outline"
             className={
-              canVote
-                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600"
-                : ""
+              isDraft
+                ? "border-amber-500/30 bg-amber-500/10 text-amber-600"
+                : canVote
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600"
+                  : ""
             }
           >
             {getRoomStatusLabel(room)}
@@ -322,19 +327,34 @@ export default function StudentVotingPage() {
 
   useElectionBoundary(rooms, async () => {
     await loadRooms()
-    if (selectedRoomId === null || voting || detailLoading || !details) return
+
+    if (selectedRoomId === null || voting || detailLoading || !details) {
+      return
+    }
+
     const roomId = selectedRoomId
+
     try {
       const status = await studentVotingApi.getStatus(roomId)
-      setDetails(current => current?.id === roomId ? {
-        ...current,
-        status: status.status,
-        can_vote: status.can_vote,
-        positions: current.positions.map(position => ({
-          ...position,
-          has_voted: position.has_voted || Boolean(status.positions.find(item => item.id === position.id)?.has_voted),
-        })),
-      } : current)
+
+      setDetails((current) =>
+        current?.id === roomId
+          ? {
+              ...current,
+              status: status.status,
+              can_vote: status.can_vote,
+              positions: current.positions.map((position) => ({
+                ...position,
+                has_voted:
+                  position.has_voted ||
+                  Boolean(
+                    status.positions.find((item) => item.id === position.id)
+                      ?.has_voted
+                  ),
+              })),
+            }
+          : current
+      )
     } catch (err) {
       setError(getErrorMessage(err))
     }
@@ -377,7 +397,10 @@ export default function StudentVotingPage() {
 
       setDetails({
         ...roomData,
-        can_vote: roomData.can_vote && statusData.can_vote,
+        can_vote:
+          roomData.status !== "DRAFT" &&
+          roomData.can_vote &&
+          statusData.can_vote,
         positions,
       })
 
@@ -415,6 +438,7 @@ export default function StudentVotingPage() {
   const submitVote = async () => {
     if (
       !details ||
+      details.status === "DRAFT" ||
       !details.can_vote ||
       selectedRoomId === null ||
       !Number.isInteger(selectedRoomId) ||
@@ -543,7 +567,9 @@ export default function StudentVotingPage() {
                     variant="outline"
                     className="border-current/25 text-current"
                   >
-                    {details.status}
+                    {details.status === "DRAFT"
+                      ? "UNPUBLISHED"
+                      : details.status}
                   </Badge>
 
                   <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
@@ -574,7 +600,16 @@ export default function StudentVotingPage() {
               </div>
             </div>
 
-            {!details.can_vote && (
+            {details.status === "DRAFT" ? (
+              <Alert className="border-amber-500/30 bg-amber-500/5">
+                <Clock3 className="size-4 text-amber-600" />
+                <AlertTitle>Unpublished election</AlertTitle>
+                <AlertDescription>
+                  This election has not been published yet. You can preview the
+                  positions and candidates, but voting is unavailable.
+                </AlertDescription>
+              </Alert>
+            ) : !details.can_vote ? (
               <Alert>
                 <Clock3 className="size-4" />
                 <AlertTitle>Viewing only</AlertTitle>
@@ -583,7 +618,7 @@ export default function StudentVotingPage() {
                   not currently available.
                 </AlertDescription>
               </Alert>
-            )}
+            ) : null}
 
             {detailLoading ? (
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -705,7 +740,9 @@ export default function StudentVotingPage() {
                               selected={candidateId === candidate.id}
                               alreadyVoted={alreadyVoted}
                               disabled={
-                                !details.can_vote || selectedPosition.has_voted
+                                !details.can_vote ||
+                                details.status === "DRAFT" ||
+                                selectedPosition.has_voted
                               }
                               onSelect={() => setCandidateId(candidate.id)}
                             />
@@ -716,7 +753,8 @@ export default function StudentVotingPage() {
 
                     {!selectedPosition.has_voted &&
                       selectedPosition.candidates.length > 0 &&
-                      details.can_vote && (
+                      details.can_vote &&
+                      details.status !== "DRAFT" && (
                         <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-background/95 p-4 shadow-lg backdrop-blur">
                           <div>
                             <p className="text-sm font-semibold">
@@ -837,7 +875,9 @@ export default function StudentVotingPage() {
                     <p className="text-2xl font-bold">
                       {loading
                         ? "—"
-                        : rooms.filter((room) => room.can_vote).length}
+                        : rooms.filter(
+                            (room) => room.status !== "DRAFT" && room.can_vote
+                          ).length}
                     </p>
 
                     <p className="text-xs text-muted-foreground">
@@ -1005,6 +1045,7 @@ export default function StudentVotingPage() {
                 candidateId === null ||
                 voting ||
                 !details?.can_vote ||
+                details?.status === "DRAFT" ||
                 selectedPosition?.has_voted === true ||
                 (candidateId !== null &&
                   votedCandidateIds.includes(candidateId))
